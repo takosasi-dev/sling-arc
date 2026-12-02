@@ -391,3 +391,23 @@ func _gd_files(dir: String) -> Array:
 	for sub in d.get_directories():
 		out.append_array(_gd_files(dir.path_join(sub)))
 	return out
+
+
+# v0.2.0 の立体の絵: 全部読めて大きさが合う(惑星 5 色は ui/field.gd の PALETTES と同じ数)・無い絵は null・アイコンが付く。
+func test_art_present() -> String:
+	var Kit = load("res://ui/kit.gd")
+	var Field = load("res://ui/field.gd")
+	var want := {"goal": Vector2(300, 300), "probe": Vector2(80, 80), "pad": Vector2(256, 128), "deep": Vector2(720, 1280)}
+	for i in Field.PALETTES.size():
+		want["planet-%d" % i] = Vector2(256, 256)
+	for n in want:
+		var tex: Texture2D = Kit.art(n)
+		if tex == null:
+			return n + " が読めない"
+		if tex.get_size() != want[n]:
+			return "%s の大きさ %s" % [n, tex.get_size()]
+	if Kit.art("no-such-art") != null:
+		return "無い絵が null でない"
+	if ProjectSettings.get_setting("application/config/icon") != "res://assets/art/icon.png":
+		return "アイコンが付いていない"
+	return ""

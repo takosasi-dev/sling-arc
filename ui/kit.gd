@@ -105,3 +105,45 @@ static func shader_rect(path: String, rect: Rect2) -> ColorRect:
 	m.shader = load(path)
 	r.material = m
 	return r
+
+
+# 立体の絵(v0.2.0。Blender で tools/art/render.py → pack.py が assets/art/ に置く)。無ければ null で、各画面は前の描き方のまま。
+static var _art := {}
+# 立体の絵が奥へ落とす影(左上からの光なので右下へずらす)。絵がある時だけ描く
+const SHADOW := Color(0.0, 0.0, 0.03, 0.5)
+const SHADOW_OFF := Vector2(5, 7)
+# 奥の小さな岩とちり(720×1280、上下につながる)。手前と張り合わない薄さで、ゆっくり下へ流す
+const DEEP_ALPHA := 0.25
+const DEEP_SPEED := 5.0  # px/秒
+
+
+static func art(name: String) -> Texture2D:
+	if not _art.has(name):
+		var p := "res://assets/art/%s.png" % name
+		_art[name] = load(p) if ResourceLoader.exists(p) else null
+	return _art[name]
+
+
+# 絵を rect に引き伸ばして出す子(入力を受けない)。tint で影にもする。
+static func art_rect(tex: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = tex
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.position = rect.position
+	r.size = rect.size
+	r.modulate = tint
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+# 奥の層を縦に並べて盤面を埋める。t は秒。絵が無ければ描かない。
+static func draw_deep(ci: CanvasItem, t: float) -> void:
+	var tex := art("deep")
+	if tex == null:
+		return
+	var h := float(tex.get_height())
+	var y := fposmod(t * DEEP_SPEED, h) - h
+	while y < 1280.0:
+		ci.draw_texture_rect(tex, Rect2(0, y, tex.get_width(), h), false, Color(1, 1, 1, DEEP_ALPHA))
+		y += h

@@ -40,6 +40,9 @@ func _ready() -> void:
 	m.set_shader_parameter("radius_frac", 0.55)
 	m.set_shader_parameter("seed", 3.0)
 	add_child(planet)
+	var body := Kit.art("planet-1")
+	if body != null:  # 立体の惑星の体(大気の光はシェーダー)
+		planet.add_child(Kit.art_rect(body, Rect2(Vector2(110, 110) - Vector2(60.5, 60.5), Vector2(121, 121))))
 
 	var title := Kit.label(S.TITLE, 124, 800, Kit.C_TEXT, Color(Kit.C_ACCENT, 0.7))
 	title.position = Vector2(0, 120)

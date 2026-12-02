@@ -20,6 +20,7 @@ var courses: Array = []
 var data_error := ""
 var sfx: Node
 var bg: ColorRect
+var deep: Control  # 奥の岩とちりの層(v0.2.0。絵が無ければ何も描かない)
 var holder: Control
 var fade: ColorRect
 var busy := false
@@ -38,6 +39,11 @@ func _ready() -> void:
 		push_warning("courses.json: " + data_error)
 	bg = Kit.shader_rect("res://ui/shaders/space.gdshader", Rect2(0, 0, B.FIELD_W, B.FIELD_H))
 	add_child(bg)
+	deep = Control.new()
+	deep.size = Vector2(B.FIELD_W, B.FIELD_H)
+	deep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	deep.draw.connect(func(): Kit.draw_deep(deep, Time.get_ticks_msec() / 1000.0))
+	add_child(deep)
 	holder = Control.new()
 	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -51,6 +57,11 @@ func _ready() -> void:
 	add_child(sfx)
 	sfx.enabled = save.sound_on()
 	show_title()
+
+
+func _process(_delta: float) -> void:
+	if Kit.art("deep") != null:
+		deep.queue_redraw()
 
 
 func today_info() -> Dictionary:

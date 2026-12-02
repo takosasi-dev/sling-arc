@@ -70,6 +70,11 @@ func set_hole(hole: Dictionary) -> void:
 		planets.append([Vector2(p[0], p[1]), float(p[2])])
 
 	var half := B.GOAL_R * 2.2
+	var ring := Kit.art("goal")
+	if ring != null:  # 立体の輪(当たりの輪と脈はシェーダーが上に描く)
+		var gr := Kit.art_rect(ring, Rect2(goal_pos - Vector2(half, half), Vector2(half, half) * 2.0))
+		add_child(gr)
+		_nodes.append(gr)
 	_goal_rect = Kit.shader_rect(GOAL_SHADER, Rect2(goal_pos - Vector2(half, half), Vector2(half, half) * 2.0))
 	_goal_rect.material.set_shader_parameter("ring_frac", B.GOAL_R / half)
 	add_child(_goal_rect)
@@ -79,7 +84,12 @@ func set_hole(hole: Dictionary) -> void:
 		var r: float = planets[i][1]
 		var h := r * 1.7
 		var pr := Kit.shader_rect(PLANET_SHADER, Rect2(c - Vector2(h, h), Vector2(h, h) * 2.0))
-		var pal: Array = PALETTES[(int(c.x) * 7 + int(c.y) * 13 + int(r)) % PALETTES.size()]
+		var pal_i := (int(c.x) * 7 + int(c.y) * 13 + int(r)) % PALETTES.size()
+		var pal: Array = PALETTES[pal_i]
+		var body := Kit.art("planet-%d" % pal_i)
+		var parts: Array = []
+		if body != null:  # 奥へ落ちる影(大気の光の下)
+			parts.append(Kit.art_rect(body, Rect2(c - Vector2(r, r) + Kit.SHADOW_OFF * (r / 40.0), Vector2(r, r) * 2.0), Kit.SHADOW))
 		var m: ShaderMaterial = pr.material
 		m.set_shader_parameter("base_color", pal[0])
 		m.set_shader_parameter("shade_color", pal[1])
@@ -87,15 +97,20 @@ func set_hole(hole: Dictionary) -> void:
 		m.set_shader_parameter("radius_frac", r / h)
 		m.set_shader_parameter("seed", float(int(c.x + c.y) % 97))
 		m.set_shader_parameter("band_freq", 4.0 + float(int(r) % 5))
-		add_child(pr)
-		_nodes.append(pr)
-		# 出てくるときに少し膨らむ
-		pr.pivot_offset = pr.size / 2.0
-		pr.scale = Vector2(0.6, 0.6)
-		pr.modulate.a = 0.0
-		var tw := pr.create_tween().set_parallel(true)
-		tw.tween_property(pr, "scale", Vector2.ONE, 0.5).set_delay(0.08 * i).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(pr, "modulate:a", 1.0, 0.35).set_delay(0.08 * i)
+		parts.append(pr)
+		if body != null:  # 立体の惑星の体(大気の光はシェーダーのまま、体だけ上に重ねる)
+			parts.append(Kit.art_rect(body, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)))
+		for part: Control in parts:
+			add_child(part)
+			_nodes.append(part)
+			# 出てくるときに少し膨らむ(惑星の真ん中を軸に)
+			part.pivot_offset = c - part.position
+			part.scale = Vector2(0.6, 0.6)
+			var a := part.modulate.a
+			part.modulate.a = 0.0
+			var tw := part.create_tween().set_parallel(true)
+			tw.tween_property(part, "scale", Vector2.ONE, 0.5).set_delay(0.08 * i).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(part, "modulate:a", a, 0.35).set_delay(0.08 * i)
 
 
 func add_trail(points: PackedVector2Array, result: String) -> void:
@@ -174,6 +189,10 @@ func _draw_gravity_rings() -> void:
 func _draw_pad() -> void:
 	var glow := 0.5 + 0.2 * sin(_t * 2.4)
 	draw_circle(pad + Vector2(0, 18), 64.0, Color(0.3, 0.7, 1.0, 0.05))
+	var deck := Kit.art("pad")
+	if deck != null:  # 立体の台座と、奥へ落ちる影
+		draw_texture_rect(deck, Rect2(pad + Vector2(-64, -32) + Kit.SHADOW_OFF, Vector2(128, 64)), false, Kit.SHADOW)
+		draw_texture_rect(deck, Rect2(pad + Vector2(-64, -32), Vector2(128, 64)), false)
 	draw_arc(pad, 30.0, 0, TAU, 48, Color(Kit.C_ACCENT, 0.35 * glow + 0.15), 2.0, true)
 	draw_arc(pad, 44.0, PI * 0.15, PI * 0.85, 24, Color(Kit.C_ACCENT, 0.5), 4.0, true)
 	for i in 3:
@@ -241,6 +260,11 @@ func _draw_probe(p: Vector2) -> void:
 	var pulse := 0.85 + 0.15 * sin(_t * 9.0)
 	draw_circle(p, 22.0, Color(0.4, 0.85, 1.0, 0.08 * pulse))
 	draw_circle(p, 14.0, Color(0.4, 0.85, 1.0, 0.18 * pulse))
+	var tex := Kit.art("probe")
+	if tex != null:  # 立体の探査機(本体の半径 = PROBE_R、両側に太陽電池の板)と影
+		draw_texture_rect(tex, Rect2(p - Vector2(20, 20) + Kit.SHADOW_OFF * 0.6, Vector2(40, 40)), false, Kit.SHADOW)
+		draw_texture_rect(tex, Rect2(p - Vector2(20, 20), Vector2(40, 40)), false)
+		return
 	draw_circle(p, B.PROBE_R, Color(0.75, 0.95, 1.0))
 	draw_circle(p, 4.0, Color.WHITE)
 

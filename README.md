@@ -1,14 +1,16 @@
 # SlingArc
 
+![SlingArc。暗い宇宙に縞模様の橙と紫の惑星が浮かび、水色の軌道が橙の惑星の上で曲がって、緑の輪のゴールの中の探査機へ届いている](docs/hero.png)
+
 惑星の重力で軌道を曲げて、探査機をゴールに入れる。ブラウザで開くだけで遊べる 2D ゲームです。5 ホールで 1 コース、合計の打数が少ないほど良い。
 
 **▶ 遊ぶ: https://takosasi-dev.github.io/sling-arc/** (デスクトップの Chrome・Edge・Firefox。インストール不要)
 
 <p align="center">
-  <img src="docs/play.gif" width="300" alt="プレイの様子。引っ張って撃った探査機が惑星にぶつかり、狙い直した 2 発目が 2 つの惑星の間で曲がってゴールに入る">
+  <img src="docs/play.gif" width="300" alt="プレイの様子。引っ張って撃った探査機が紫の惑星にぶつかり、狙い直した 2 発目が右へ曲がって緑の輪のゴールに入る">
 </p>
 
-> v0.1.1。引っ張りの強さや予測線の長さなどの調整値は、まだ人に遊んでもらって決めた値ではありません。
+> v0.2.0。惑星・ゴール・探査機・発射台・奥の岩を Blender で作った立体の絵にしました(大気の光・ゴールの当たりの輪・軌道・矢印・予測線は今までどおりコードで描きます)。引っ張りの強さや予測線の長さなどの調整値は、まだ人に遊んでもらって決めた値ではありません。
 
 ## 遊び方
 
@@ -33,8 +35,8 @@ https://takosasi-dev.github.io/sling-arc/
 「ランダム」は、今日以外のコースから 1 本を選びます。
 
 <p>
-  <img src="docs/title.png" width="240" alt="タイトル画面。今日のコースの番号と、今日のコース・ランダム・音のボタン">
-  <img src="docs/result.png" width="240" alt="結果画面。合計の打数、ホールごとの打数、共有用の文字">
+  <img src="docs/title.png" width="240" alt="タイトル画面。縞模様の青い惑星のまわりを回る探査機、今日のコースの番号と、今日のコース・ランダム・音のボタン">
+  <img src="docs/result.png" width="240" alt="結果画面。合計の打数、ホールごとの打数、共有用の文字。後ろに奥の小さな岩">
 </p>
 
 ## しくみ
@@ -60,6 +62,12 @@ godot --headless --export-release "Web" build/web/index.html
 
 # 書き出しを窓の出ない Chrome・Edge で開いて、保存を確かめる(Node.js 22 以上と Python が要る)
 node tests/web_storage.mjs
+
+# 立体の絵を作り直す(Blender 4.2 LTS と Pillow)。描き出し → assets/art/ に置く
+blender --background --factory-startup --python tools/art/render.py -- build/art all
+python tools/art/pack.py build/art
+# README の見出しとアイコンも組む時は、共通の道具 blendkit の hero.py の場所を渡す
+python tools/art/pack.py build/art --hero <blendkit の hero.py>
 
 # コースを作り直す(data/courses.json を上書き。約 7 分)
 godot --headless --script res://tools/gen_courses.gd
