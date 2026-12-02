@@ -112,9 +112,8 @@ static var _art := {}
 # 立体の絵が奥へ落とす影(左上からの光なので右下へずらす)。絵がある時だけ描く
 const SHADOW := Color(0.0, 0.0, 0.03, 0.5)
 const SHADOW_OFF := Vector2(5, 7)
-# 奥の小さな岩とちり(720×1280、上下につながる)。手前と張り合わない薄さで、ゆっくり下へ流す
+# 奥の小さな岩とちり(720×1280)。手前と張り合わない薄さで、動かさない(仕様 FR-21: 背景の星は動かない。岩もそろえる)
 const DEEP_ALPHA := 0.25
-const DEEP_SPEED := 5.0  # px/秒
 
 
 static func art(name: String) -> Texture2D:
@@ -137,13 +136,9 @@ static func art_rect(tex: Texture2D, rect: Rect2, tint: Color = Color.WHITE) -> 
 	return r
 
 
-# 奥の層を縦に並べて盤面を埋める。t は秒。絵が無ければ描かない。
-static func draw_deep(ci: CanvasItem, t: float) -> void:
+# 奥の層で盤面を埋める。絵が無ければ描かない。
+static func draw_deep(ci: CanvasItem) -> void:
 	var tex := art("deep")
 	if tex == null:
 		return
-	var h := float(tex.get_height())
-	var y := fposmod(t * DEEP_SPEED, h) - h
-	while y < 1280.0:
-		ci.draw_texture_rect(tex, Rect2(0, y, tex.get_width(), h), false, Color(1, 1, 1, DEEP_ALPHA))
-		y += h
+	ci.draw_texture_rect(tex, Rect2(Vector2.ZERO, tex.get_size()), false, Color(1, 1, 1, DEEP_ALPHA))
